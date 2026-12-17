@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  --font-brand: 'Fredoka', 'Trebuchet MS', sans-serif;
+  --font-ui: 'Nunito', 'Segoe UI', sans-serif;
+
+  --teal-ink: #134e4a;
+  --teal-deep: #0f766e;
+  --sky: #7dd3fc;
+  --mint: #5eead4;
+  --sun: #fde047;
+  --coral: #fb7185;
+  --ink: #0f172a;
+  --muted: #334155;
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --stroke: rgba(15, 23, 42, 0.12);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--ink);
+  background: #bae6fd;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal-deep);
+  outline-offset: 2px;
+}

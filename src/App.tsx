@@ -1,0 +1,77 @@
+import { useCallback, useState } from 'react'
+import { CategorySwitcher } from './components/CategorySwitcher'
+import { Keyboard } from './components/Keyboard'
+import { ParentGate } from './components/ParentGate'
+import { TopBar } from './components/TopBar'
+import { getCategory, type CategoryId, type KeyDef } from './data/categories'
+import { useAudioEngine } from './hooks/useAudioEngine'
+import { useChildLock } from './hooks/useChildLock'
+import { useFullscreen } from './hooks/useFullscreen'
+import './App.css'
+
+export default function App() {
+  const [categoryId, setCategoryId] = useState<CategoryId>('piano')
+  const category = getCategory(categoryId)
+  const { unlock, play } = useAudioEngine()
+  const childLock = useChildLock()
+  const fullscreen = useFullscreen(childLock.enabled)
+
+  const onPlay = useCallback(
+    (key: KeyDef) => {
+      void unlock()
+      play(categoryId, key)
+    },
+    [categoryId, play, unlock],
+  )
+
+  const onToggleFullscreen = useCallback(() => {
+    void unlock()
+    if (fullscreen.active && childLock.enabled) {
+      childLock.openGate()
+      return
+    }
+    void fullscreen.toggle()
+  }, [childLock, fullscreen, unlock])
+
+  return (
+    <div className={`app${fullscreen.active ? ' is-fullscreen' : ''}${childLock.enabled ? ' is-locked' : ''}`}>
+      <div className="app__atmosphere" aria-hidden="true" />
+      <div className="app__shell">
+        <TopBar
+          categoryName={category.name}
+          categoryBlurb={category.blurb}
+          fullscreen={fullscreen.active}
+          locked={childLock.enabled}
+          onToggleFullscreen={onToggleFullscreen}
+          onOpenParent={childLock.openGate}
+        />
+
+        <CategorySwitcher
+          active={categoryId}
+          onChange={(id) => {
+            void unlock()
+            setCategoryId(id)
+          }}
+        />
+
+        <Keyboard category={category} onPlay={onPlay} />
+
+        <footer className="app__footer">
+          <p>Tap the big keys. Swipe the categories. Make a racket.</p>
+        </footer>
+      </div>
+
+      <ParentGate
+        open={childLock.gateOpen}
+        locked={childLock.enabled}
+        onClose={childLock.closeGate}
+        onLock={() => {
+          childLock.lock()
+          void fullscreen.enter()
+        }}
+        onUnlock={childLock.unlockWithPin}
+        onChangePin={childLock.changePin}
+      />
+    </div>
+  )
+}
