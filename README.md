@@ -41,16 +41,22 @@ If child lock is on, exiting fullscreen opens the parent PIN gate instead.
 
 ## Deploy (Vercel)
 
-This project is a static Vite app. From a machine logged into Vercel:
+This project is a **Vite** static app (not Next.js). `vercel.json` pins framework, build, and `dist` output.
 
 ```bash
 npm i -g vercel
-vercel          # preview
-vercel --prod   # production
+vercel login
+vercel --prod
 ```
 
-Or connect the GitHub repo at [vercel.com/new](https://vercel.com/new) and import `alnlabs/KidsPlay`.  
-`vercel.json` rewrites all routes to `index.html`.
+Or import `alnlabs/KidsPlay` at [vercel.com/new](https://vercel.com/new):
+
+1. Framework Preset: **Vite** (or leave auto — `vercel.json` sets `"framework": "vite"`)
+2. Build Command: `npm run build` (or `npm run vercel-build`)
+3. Output Directory: `dist`
+4. Production Branch: a branch that contains this app (merge the KidsPlay PR into `main`, or temporarily point Production Branch at the feature branch)
+
+If the build log shows `next build` / `NEXT_NO_VERSION`, the project is still on the empty `main` initial commit or the Framework Preset is Next.js — switch branch/preset and redeploy.
 
 ## Stack
 
