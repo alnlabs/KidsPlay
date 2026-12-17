@@ -8,7 +8,7 @@ A mobile-first web app where kids tap big colorful keys and explore **different 
 2. **Fullscreen** — immersive play on phones and tablets  
 3. **Child lock** — parent PIN / hold-to-unlock so kids can’t easily leave  
 
-Sounds are generated live with the **Web Audio API** (no large sample packs).
+Most categories use live **Web Audio API** synths. The **Animals** category plays short **recorded** clips (Mixkit + Wikimedia Commons — see `public/sounds/ATTRIBUTION.md`).
 
 ## Quick start
 

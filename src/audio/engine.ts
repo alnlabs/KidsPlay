@@ -1,6 +1,7 @@
 import type { CategoryId, KeyDef } from '../data/categories'
 import { midiToHz } from './notes'
 import { playInstrument } from './instruments'
+import { allSampleUrls, sampleBank } from './samples'
 
 /**
  * Shared Web Audio engine: one AudioContext, resume-on-gesture,
@@ -9,6 +10,7 @@ import { playInstrument } from './instruments'
 export class AudioEngine {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
+  private samplesReady = false
 
   private ensure(): AudioContext {
     if (!this.ctx) {
@@ -26,12 +28,20 @@ export class AudioEngine {
     if (ctx.state === 'suspended') {
       await ctx.resume()
     }
+    if (!this.samplesReady) {
+      this.samplesReady = true
+      void sampleBank.preload(ctx, allSampleUrls())
+    }
   }
 
   play(category: CategoryId, key: KeyDef): void {
     const ctx = this.ensure()
     if (ctx.state === 'suspended') {
       void ctx.resume()
+    }
+    if (!this.samplesReady) {
+      this.samplesReady = true
+      void sampleBank.preload(ctx, allSampleUrls())
     }
     const master = this.master
     if (!master) return
