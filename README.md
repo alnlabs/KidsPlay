@@ -4,11 +4,13 @@ A mobile-first web app where kids tap big colorful keys and explore **different 
 
 ## Features
 
-1. **Sound categories** — Piano, Xylophone, Animals, Bells, Space synth, Drums  
-2. **Fullscreen** — immersive play on phones and tablets  
-3. **Child lock** — parent PIN / hold-to-unlock so kids can’t easily leave  
+1. **Sound categories** — Piano, Xylo, Animals, Farm, Vehicles, Nature, Funny, Bells, Space, Drums  
+2. **Play / pause** — each key has a transport control; starting one sound stops any other  
+3. **Fullscreen** — immersive play on phones and tablets  
+4. **Child lock** — parent PIN / hold-to-unlock so kids can’t easily leave  
 
-Most categories use live **Web Audio API** synths. The **Animals** category plays short **recorded** clips (Mixkit + Wikimedia Commons — see `public/sounds/ATTRIBUTION.md`).
+Piano / Xylo / Bells / Space / Drums use live **Web Audio API** synths.  
+Animals, Farm, Vehicles, Nature, and Funny play short **recorded** clips (Mixkit + Wikimedia Commons — see `public/sounds/ATTRIBUTION.md`).
 
 ## Quick start
 
@@ -27,7 +29,10 @@ npm run preview
 ## How to use
 
 ### Switch categories
-Use the horizontal chip row under the **KidsPlay** title. Scroll sideways on mobile; tap a category to hear a new instrument set.
+Use the horizontal chip row under the **KidsPlay** title. Scroll sideways on mobile; tap a category to load a new sound set (this also stops the current sound).
+
+### Play / pause
+Tap a key to **play**. Tap the same key again to **pause**. Playing a different key stops the previous one so only one sound runs at a time.
 
 ### Fullscreen
 Tap **Full** in the top-right. Tap **Exit** to leave fullscreen.  

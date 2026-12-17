@@ -12,16 +12,15 @@ import './App.css'
 export default function App() {
   const [categoryId, setCategoryId] = useState<CategoryId>('piano')
   const category = getCategory(categoryId)
-  const { unlock, play } = useAudioEngine()
+  const { unlock, toggle, stopAll, playingId } = useAudioEngine()
   const childLock = useChildLock()
   const fullscreen = useFullscreen(childLock.enabled)
 
-  const onPlay = useCallback(
+  const onToggleKey = useCallback(
     (key: KeyDef) => {
-      void unlock()
-      play(categoryId, key)
+      void toggle(categoryId, key)
     },
-    [categoryId, play, unlock],
+    [categoryId, toggle],
   )
 
   const onToggleFullscreen = useCallback(() => {
@@ -49,15 +48,16 @@ export default function App() {
         <CategorySwitcher
           active={categoryId}
           onChange={(id) => {
+            stopAll()
             void unlock()
             setCategoryId(id)
           }}
         />
 
-        <Keyboard category={category} onPlay={onPlay} />
+        <Keyboard category={category} playingId={playingId} onToggle={onToggleKey} />
 
         <footer className="app__footer">
-          <p>Tap the big keys. Swipe the categories. Make a racket.</p>
+          <p>Tap play on a key. Tap again to pause. Only one sound at a time.</p>
         </footer>
       </div>
 
