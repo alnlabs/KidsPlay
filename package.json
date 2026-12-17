@@ -10,7 +10,6 @@
     "lint": "oxlint src",
     "preview": "vite preview"
   },
-
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -22,7 +21,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "description": "KidsPlay — fun sound categories for kids to tap and play"
 }

@@ -134,6 +134,12 @@
   border-color: transparent;
 }
 
+.icon-btn--install {
+  background: rgba(15, 118, 110, 0.92);
+  color: #ecfdf5;
+  border-color: transparent;
+}
+
 .icon-btn__progress {
   position: absolute;
   left: 0;

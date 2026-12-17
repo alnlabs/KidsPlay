@@ -7,6 +7,7 @@ import { getCategory, type CategoryId, type KeyDef } from './data/categories'
 import { useAudioEngine } from './hooks/useAudioEngine'
 import { useChildLock } from './hooks/useChildLock'
 import { useFullscreen } from './hooks/useFullscreen'
+import { usePwaInstall } from './hooks/usePwaInstall'
 import './App.css'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
   const { unlock, toggle, stopAll, playingId } = useAudioEngine()
   const childLock = useChildLock()
   const fullscreen = useFullscreen(childLock.enabled)
+  const pwa = usePwaInstall()
 
   const onToggleKey = useCallback(
     (key: KeyDef) => {
@@ -41,6 +43,10 @@ export default function App() {
           categoryBlurb={category.blurb}
           fullscreen={fullscreen.active}
           locked={childLock.enabled}
+          canInstall={pwa.canInstall}
+          onInstall={() => {
+            void pwa.install()
+          }}
           onToggleFullscreen={onToggleFullscreen}
           onOpenParent={childLock.openGate}
         />
