@@ -8,6 +8,7 @@ A mobile-first web app where kids tap big colorful keys and explore **different 
 2. **Play / pause** — each key has a transport control; starting one sound stops any other  
 3. **Fullscreen** — immersive play on phones and tablets  
 4. **Child lock** — parent PIN / hold-to-unlock so kids can’t easily leave  
+5. **PWA** — installable on phones/tablets/desktops; works offline after the first visit  
 
 Piano / Xylo / Bells / Space / Drums use live **Web Audio API** synths.  
 Animals, Farm, Vehicles, Nature, and Funny play short **recorded** clips (Mixkit + Wikimedia Commons — see `public/sounds/ATTRIBUTION.md`).
@@ -33,6 +34,10 @@ Use the horizontal chip row under the **KidsPlay** title. Scroll sideways on mob
 
 ### Play / pause
 Tap a key to **play**. Tap the same key again to **pause**. Playing a different key stops the previous one so only one sound runs at a time.
+
+### Install as an app (PWA)
+On supported browsers, tap **Install** (top right) when it appears, or use the browser’s “Add to Home Screen / Install app” menu.  
+After install, KidsPlay opens full-screen like a native app. Sound samples and the UI are cached for **offline** play after the first online load.
 
 ### Fullscreen
 Tap **Full** in the top-right. Tap **Exit** to leave fullscreen.  
@@ -66,5 +71,6 @@ If the build log shows `next build` / `NEXT_NO_VERSION`, the project is still on
 ## Stack
 
 - Vite + React + TypeScript  
+- Progressive Web App (`vite-plugin-pwa` + Workbox service worker)  
 - Web Audio API synthesizers per category  
 - CSS (no UI kit) — Fredoka + Nunito

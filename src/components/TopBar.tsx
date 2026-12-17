@@ -5,6 +5,8 @@ type Props = {
   categoryBlurb: string
   fullscreen: boolean
   locked: boolean
+  canInstall: boolean
+  onInstall: () => void
   onToggleFullscreen: () => void
   onOpenParent: () => void
 }
@@ -14,6 +16,8 @@ export function TopBar({
   categoryBlurb,
   fullscreen,
   locked,
+  canInstall,
+  onInstall,
   onToggleFullscreen,
   onOpenParent,
 }: Props) {
@@ -61,6 +65,18 @@ export function TopBar({
       </div>
 
       <div className="topbar__actions">
+        {canInstall ? (
+          <button
+            type="button"
+            className="icon-btn icon-btn--install"
+            onClick={onInstall}
+            aria-label="Install KidsPlay app"
+            title="Install KidsPlay on this device"
+          >
+            Install
+          </button>
+        ) : null}
+
         <button
           type="button"
           className="icon-btn"
