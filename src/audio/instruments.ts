@@ -1,6 +1,10 @@
 import type { CategoryId, KeyDef } from '../data/categories'
 import { midiToHz } from './notes'
-import { sampleBank, sampleUrlFor } from './samples'
+
+/** Handle that stops a synth one-shot / pad voice. */
+export type SynthVoice = {
+  stop: () => void
+}
 
 function env(
   ctx: AudioContext,
@@ -459,82 +463,81 @@ function playAnimals(ctx: AudioContext, out: AudioNode, key: KeyDef): void {
     return
   }
 
-  // horse neigh (synth fallback)
+  // Generic pitched blip for horse / sheep / bee / monkey / rooster / farm fallbacks
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
-  osc.type = 'sawtooth'
-  osc.frequency.setValueAtTime(420, now)
-  osc.frequency.exponentialRampToValueAtTime(280, now + 0.2)
-  osc.frequency.exponentialRampToValueAtTime(520, now + 0.45)
-  osc.frequency.exponentialRampToValueAtTime(240, now + 0.7)
-  env(ctx, gain.gain, 0.35, 0.03, 0.65, now)
-  const filter = ctx.createBiquadFilter()
-  filter.type = 'bandpass'
-  filter.frequency.value = 700
-  filter.Q.value = 3
-  osc.connect(filter)
-  filter.connect(gain)
+  osc.type = 'triangle'
+  const freq = midiToHz(key.midi)
+  osc.frequency.setValueAtTime(freq, now)
+  osc.frequency.exponentialRampToValueAtTime(Math.max(freq * 0.7, 40), now + 0.35)
+  env(ctx, gain.gain, 0.4, 0.01, 0.4, now)
+  osc.connect(gain)
   gain.connect(out)
   osc.start(now)
-  osc.stop(now + 0.85)
+  osc.stop(now + 0.5)
 }
 
-function playSampleOrSynth(
+/**
+ * Start a synth voice and return a stop handle. Used when no sample exists
+ * (piano / xylo / bells / space / drums) or as sample fallback.
+ */
+export function playSynthInstrument(
   ctx: AudioContext,
   destination: AudioNode,
   category: CategoryId,
   key: KeyDef,
-  synth: () => void,
-): void {
-  const url = sampleUrlFor(category, key.id)
-  if (!url) {
-    synth()
-    return
+): SynthVoice {
+  const gain = ctx.createGain()
+  gain.connect(destination)
+  let stopped = false
+
+  const stop = () => {
+    if (stopped) return
+    stopped = true
+    const now = ctx.currentTime
+    try {
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04)
+    } catch {
+      /* ignore */
+    }
+    window.setTimeout(() => {
+      try {
+        gain.disconnect()
+      } catch {
+        /* ignore */
+      }
+    }, 80)
   }
 
-  const cached = sampleBank.getCached(url)
-  if (cached) {
-    sampleBank.play(ctx, destination, cached)
-    return
-  }
-  if (cached === null) {
-    synth()
-    return
-  }
+  // Route instrument into our controllable gain so stop() can duck it.
+  const out: AudioNode = gain
 
-  // Not decoded yet — load and play when ready (preload usually finishes first).
-  void sampleBank.load(ctx, url).then((buffer) => {
-    if (buffer) sampleBank.play(ctx, destination, buffer)
-    else synth()
-  })
-}
-
-export function playInstrument(
-  ctx: AudioContext,
-  destination: AudioNode,
-  category: CategoryId,
-  key: KeyDef,
-): void {
   switch (category) {
     case 'piano':
-      playPiano(ctx, destination, key)
+      playPiano(ctx, out, key)
       break
     case 'xylophone':
-      playXylophone(ctx, destination, key)
+      playXylophone(ctx, out, key)
       break
     case 'bells':
-      playBells(ctx, destination, key)
+      playBells(ctx, out, key)
       break
     case 'space':
-      playSpace(ctx, destination, key)
+      playSpace(ctx, out, key)
       break
     case 'drums':
-      playDrums(ctx, destination, key)
+      playDrums(ctx, out, key)
       break
     case 'animals':
-      playSampleOrSynth(ctx, destination, category, key, () =>
-        playAnimals(ctx, destination, key),
-      )
+    case 'farm':
+    case 'vehicles':
+    case 'nature':
+    case 'funny':
+      playAnimals(ctx, out, key)
       break
   }
+
+  return { stop }
 }
