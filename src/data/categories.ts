@@ -63,7 +63,7 @@ export const CATEGORIES: Category[] = [
   {
     id: 'animals',
     name: 'Animals',
-    blurb: 'Silly creature sounds',
+    blurb: 'Real recorded critters',
     accent: '#B45309',
     keys: [
       { id: 'cat', label: 'Cat', midi: 64, color: '#FB7185', caption: 'Meow' },
@@ -73,7 +73,7 @@ export const CATEGORIES: Category[] = [
       { id: 'frog', label: 'Frog', midi: 52, color: '#34D399', caption: 'Ribbit' },
       { id: 'duck', label: 'Duck', midi: 60, color: '#F97316', caption: 'Quack' },
       { id: 'lion', label: 'Lion', midi: 40, color: '#F59E0B', caption: 'Roar' },
-      { id: 'elephant', label: 'Ellie', midi: 36, color: '#94A3B8', caption: 'Trumpet' },
+      { id: 'horse', label: 'Horse', midi: 45, color: '#94A3B8', caption: 'Neigh' },
     ],
   },
   {

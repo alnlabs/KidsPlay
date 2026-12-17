@@ -1,5 +1,6 @@
 import type { CategoryId, KeyDef } from '../data/categories'
 import { midiToHz } from './notes'
+import { sampleBank, sampleUrlFor } from './samples'
 
 function env(
   ctx: AudioContext,
@@ -458,23 +459,54 @@ function playAnimals(ctx: AudioContext, out: AudioNode, key: KeyDef): void {
     return
   }
 
-  // elephant trumpet
+  // horse neigh (synth fallback)
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
   osc.type = 'sawtooth'
-  osc.frequency.setValueAtTime(220, now)
-  osc.frequency.exponentialRampToValueAtTime(420, now + 0.35)
-  osc.frequency.exponentialRampToValueAtTime(180, now + 0.7)
-  env(ctx, gain.gain, 0.4, 0.04, 0.7, now)
+  osc.frequency.setValueAtTime(420, now)
+  osc.frequency.exponentialRampToValueAtTime(280, now + 0.2)
+  osc.frequency.exponentialRampToValueAtTime(520, now + 0.45)
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.7)
+  env(ctx, gain.gain, 0.35, 0.03, 0.65, now)
   const filter = ctx.createBiquadFilter()
   filter.type = 'bandpass'
-  filter.frequency.value = 500
-  filter.Q.value = 2
+  filter.frequency.value = 700
+  filter.Q.value = 3
   osc.connect(filter)
   filter.connect(gain)
   gain.connect(out)
   osc.start(now)
   osc.stop(now + 0.85)
+}
+
+function playSampleOrSynth(
+  ctx: AudioContext,
+  destination: AudioNode,
+  category: CategoryId,
+  key: KeyDef,
+  synth: () => void,
+): void {
+  const url = sampleUrlFor(category, key.id)
+  if (!url) {
+    synth()
+    return
+  }
+
+  const cached = sampleBank.getCached(url)
+  if (cached) {
+    sampleBank.play(ctx, destination, cached)
+    return
+  }
+  if (cached === null) {
+    synth()
+    return
+  }
+
+  // Not decoded yet — load and play when ready (preload usually finishes first).
+  void sampleBank.load(ctx, url).then((buffer) => {
+    if (buffer) sampleBank.play(ctx, destination, buffer)
+    else synth()
+  })
 }
 
 export function playInstrument(
@@ -500,7 +532,9 @@ export function playInstrument(
       playDrums(ctx, destination, key)
       break
     case 'animals':
-      playAnimals(ctx, destination, key)
+      playSampleOrSynth(ctx, destination, category, key, () =>
+        playAnimals(ctx, destination, key),
+      )
       break
   }
 }
